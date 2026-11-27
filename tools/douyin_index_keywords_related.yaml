@@ -23,7 +23,7 @@ parameters:
   llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
 - name: until
   type: string
-  required: true
+  required: false
   form: llm
   label:
     en_US: To (date)
