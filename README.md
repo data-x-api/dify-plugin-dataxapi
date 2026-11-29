@@ -1,6 +1,6 @@
 # DataXAPI social & market data for Dify
 
-Public data from Douyin, Xiaohongshu (RedNote), WeChat Official Accounts and Channels, Weibo, Bilibili, Zhihu and Kuaishou, plus Douyin's trend index (Juliang Suanshu), Xiaohongshu PGY (Pugongying), Douyin Xingtu, TikTok, YouTube, X and Reddit, in Dify workflows, chatflows and agents. One [DataXAPI](https://dataxapi.com/?ref=dify) key, 36 ready tools, and all 237 endpoints through *Find an endpoint* and *Call any endpoint*.
+Public data from Douyin, Xiaohongshu (RedNote), WeChat Official Accounts and Channels, Weibo, Bilibili, Zhihu and Kuaishou, plus Douyin's trend index (Juliang Suanshu), Xiaohongshu PGY (Pugongying), Douyin Xingtu, TikTok, YouTube, X and Reddit, in Dify workflows, chatflows and agents. One [DataXAPI](https://dataxapi.com/?ref=dify) key, 36 ready tools, and all 250+ endpoints through *Find an endpoint* and *Call any endpoint*.
 
 - **No sign-in to your own platform account**, no cookies, no QR login.
 - **Pay per call; errors are not charged.** Each tool states its price, and every result says what that call cost (`billing.amount`, US dollars).
@@ -50,7 +50,7 @@ The first 30 are the endpoints DataXAPI's customers called most in the last 30 d
 | X post search | Find X posts by search terms, most popular or newest first; the terms may use X's own search operators, such as from:handle. | $0.002 a call |
 | Reddit post search | Get a page of Reddit posts matching a search, by relevance, newest or top score, optionally within a period. | $0.002 a call |
 | Find an endpoint | Endpoints for a need described in plain words, with price and parameters | free |
-| Call any endpoint | Any of the 237 endpoints by its ID | that endpoint's price |
+| Call any endpoint | Any of the 250+ endpoints by its ID | that endpoint's price |
 <!-- tools:end -->
 
 Live prices are on each endpoint's page at [dataxapi.com/apis](https://dataxapi.com/apis/?ref=dify). One call returns one page; a next page is a new call with `cursor`, charged on its own.
