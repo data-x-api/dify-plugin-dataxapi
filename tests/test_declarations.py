@@ -1,5 +1,6 @@
 """The YAML declarations, the Python sources and the routing tables agree."""
 
+import os
 import re
 from pathlib import Path
 
@@ -73,14 +74,32 @@ def test_tool_names_are_unique_and_every_label_is_bilingual():
                 assert o["label"]["zh_Hans"]
 
 
-FORBIDDEN = re.compile(r"tikhub|scrapecreators|rnote\.dev|twitterapi\.io|justoneapi|just one api|极致了|上游|供应商|转售|退款|refund", re.I)
+FORBIDDEN = re.compile(r"上游|供应商|转售|退款|refund", re.I)
+# The names public text must not carry are kept outside the repository: one regular expression per line in the file
+# DATAXAPI_PUBLIC_WORDS points to, or ~/.config/dataxapi/public-words.txt. Without either that check is skipped.
+NAMES_FILE = Path(os.environ.get("DATAXAPI_PUBLIC_WORDS") or Path.home() / ".config" / "dataxapi" / "public-words.txt")
+
+
+def public_files():
+    files = [ROOT / "README.md", ROOT / "readme" / "README_zh_Hans.md", ROOT / "PRIVACY.md", ROOT / "manifest.yaml", ROOT / "provider" / "dataxapi.yaml"]
+    return files + [ROOT / p for p in TOOLS]
 
 
 def test_public_text_keeps_to_the_wording_rules():
-    files = [ROOT / "README.md", ROOT / "readme" / "README_zh_Hans.md", ROOT / "PRIVACY.md", ROOT / "manifest.yaml", ROOT / "provider" / "dataxapi.yaml"]
-    files += [ROOT / p for p in TOOLS]
-    for f in files:
+    for f in public_files():
         assert not FORBIDDEN.search(f.read_text()), f
+
+
+def test_public_text_names_no_one_on_the_private_list():
+    if not NAMES_FILE.is_file():
+        pytest.skip(f"name check skipped: no list at {NAMES_FILE} (set DATAXAPI_PUBLIC_WORDS)")
+    names = [line.strip() for line in NAMES_FILE.read_text().splitlines()]
+    names = [name for name in names if name and not name.startswith("#")]
+    if not names:
+        pytest.skip(f"name check skipped: {NAMES_FILE} lists no names")
+    pattern = re.compile("|".join(f"(?:{name})" for name in names), re.I)
+    for f in public_files():
+        assert not pattern.search(f.read_text()), f
 
 
 def test_readme_tables_list_every_tool():
