@@ -199,20 +199,32 @@ def english(text: str) -> str:
     return re.sub(r"\s{2,}", " ", CJK.sub("", text)).strip()
 
 
-def table(caps: list[dict], lang: str) -> str:
+def table(caps: list[dict], lang: str, data: dict) -> str:
     rows = []
     if lang == "zh":
         rows.append("| 工具 | 拿到什么 | 价格 |\n|---|---|---|")
         for c in caps:
             rows.append(f"| {c['name']['zh']} | {c['summary']['zh']} | {price_words(c['pricing'])[0]} |")
         rows.append("| 找接口 | 用一句话描述要的数据，列出能用的接口、价格和参数 | 免费 |")
-        rows.append("| 调用任意接口 | 用接口编号加参数调用全部 237 个接口里的任何一个 | 按该接口的价格 |")
+        rows.append("| 调用任意接口 | 按接口编号和参数调用同步接口 | 按该接口的价格 |")
     else:
         rows.append("| Tool | What it returns | Price |\n|---|---|---|")
         for c in caps:
             rows.append(f"| {english(c['name']['en'])} | {english(c['summary']['en'])} | {price_words(c['pricing'])[1]} |")
         rows.append("| Find an endpoint | Endpoints for a need described in plain words, with price and parameters | free |")
-        rows.append("| Call any endpoint | Any of the 237 endpoints by its ID | that endpoint's price |")
+        rows.append("| Call any endpoint | A synchronous endpoint by ID | that endpoint's price |")
+    sync = [c for c in data["capabilities"] if not c.get("async")]
+    platforms = len({c["namespace"] for c in sync})
+    categories = {c["category"] for c in sync}
+    names = [label[lang] for key, label in data["categories"].items() if key in categories]
+    jobs = len(data["capabilities"]) - len(sync)
+    rows.append("")
+    if lang == "zh":
+        rows.append(f"通用调用支持 {len(sync)} 个同步接口，涉及 {platforms} 个平台、{len(names)} 个分类（{'、'.join(names)}）。"
+                    f"另有 {jobs} 个异步接口需要报价和下单，请用 [MCP](https://dataxapi.com/zh/mcp/)。")
+    else:
+        rows.append(f"Call supports {len(sync)} synchronous endpoints on {platforms} platforms in {len(names)} categories ({', '.join(names)}). "
+                    f"For the {jobs} asynchronous endpoints, use [MCP](https://dataxapi.com/mcp/) to get a quote and place a job.")
     return "\n".join(rows)
 
 
@@ -248,8 +260,8 @@ def main() -> None:
     provider = yaml.safe_load(provider_path.read_text())
     provider["tools"] = [f"tools/{tool_name(e)}.yaml" for e in CHOSEN] + HAND_WRITTEN
     provider_path.write_text(yaml.safe_dump(provider, **dumper))
-    replace_between(ROOT / "README.md", table(chosen, "en"))
-    replace_between(ROOT / "readme" / "README_zh_Hans.md", table(chosen, "zh"))
+    replace_between(ROOT / "README.md", table(chosen, "en", data))
+    replace_between(ROOT / "readme" / "README_zh_Hans.md", table(chosen, "zh", data))
     print(f"{len(chosen)} endpoint tools from catalog {data['revision']}, price book {data['prices']['version']}")
 
 

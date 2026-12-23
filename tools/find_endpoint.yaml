@@ -6,9 +6,9 @@ identity:
     zh_Hans: 找接口
 description:
   human:
-    en_US: Describe the data you need in plain words, in Chinese or English; get the endpoints that serve it, with price, required parameters and an example. Free.
-    zh_Hans: 用一句话描述要的数据，中文英文都行；列出能用的接口、价格、必填参数和示例。免费。
-  llm: "Free. Searches DataXAPI's 237 endpoints by a need described in plain words (Chinese or English), for example '小红书笔记评论', 'wechat article reads', 'douyin keyword trend'. Returns endpoint IDs with price, required parameters and example parameters; call one with call_endpoint. Use it when no named tool fits."
+    en_US: Describe the data you need in plain words, in Chinese or English; get the synchronous endpoints that serve it, with price, required parameters and an example. Free.
+    zh_Hans: 用一句话描述要的数据，中文英文都行；列出能用的同步接口、价格、必填参数和示例。免费。
+  llm: "Free. Searches DataXAPI's synchronous endpoints by a need described in plain words (Chinese or English), for example '小红书笔记评论', 'wechat article reads', 'douyin keyword trend'. Returns endpoint IDs with price, required parameters and example parameters; call one with call_endpoint. Use it when no named tool fits."
 parameters:
   - name: query
     type: string

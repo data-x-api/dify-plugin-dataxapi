@@ -23,7 +23,7 @@ class FindEndpointTool(base.DataXAPITool):
             return
         matches = []
         for m in (answer.get("data") or {}).get("matches") or []:
-            if m.get("type") != "capability":
+            if m.get("type") != "capability" or m.get("async") is True:
                 continue
             matches.append(
                 {

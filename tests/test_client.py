@@ -40,6 +40,16 @@ def test_ids_or_keywords_go_as_post_json():
     assert json.loads(req.content) == {"ids": ["1", "2"], "view": "compact"}
 
 
+def test_url_list_goes_as_one_post_json():
+    rec = Recorder()
+    client = DataXAPIClient(API_KEY, transport=rec.transport)
+    params = {"urls": ["https://www.google.com/url?q=https%3A%2F%2Fexample.org%2F"]}
+    client.call("google_search.links.list", params)
+    assert len(rec.requests) == 1
+    assert rec.last.method == "POST"
+    assert json.loads(rec.last.content) == params
+
+
 def test_error_answer_is_raised_with_its_fields():
     rec = Recorder((400, error_body()))
     client = DataXAPIClient(API_KEY, transport=rec.transport)

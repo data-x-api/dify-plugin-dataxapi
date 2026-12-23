@@ -10,13 +10,13 @@ import httpx
 
 BASE_URL = "https://api.dataxapi.com"
 SOURCE = "dify"
-USER_AGENT = "dataxapi-dify-plugin/0.2.0"
+USER_AGENT = "dataxapi-dify-plugin/0.2.1"
 TIMEOUT_SECONDS = 90.0
 
 # Endpoint IDs look like "douyin.videos.comments.list".
 ENDPOINT_ID_RE = re.compile(r"^[a-z0-9_]+(\.[a-z0-9_]+)+$")
 # A request carrying one of these goes as POST with a JSON body.
-BODY_PARAMS = frozenset({"ids", "keywords"})
+BODY_PARAMS = frozenset({"ids", "keywords", "urls"})
 
 
 class DataXAPIError(Exception):

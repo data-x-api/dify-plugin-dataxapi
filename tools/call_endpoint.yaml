@@ -6,9 +6,9 @@ identity:
     zh_Hans: 调用任意接口
 description:
   human:
-    en_US: No sign-in to your own platform account; charged per call, errors are not charged, and the price is on the endpoint's page at dataxapi.com/apis. Calls any DataXAPI endpoint by its ID with JSON parameters, one page a call.
-    zh_Hans: 不用登录你自己的平台账号；按次计费、出错不收费，价格见 dataxapi.com/apis 上的接口页。用接口编号加 JSON 参数调用任意一个 DataXAPI 接口，一次调用一页。
-  llm: "No sign-in to the user's own platform account is needed; each call is charged per the endpoint's page at dataxapi.com/apis and errors are not charged. Calls any DataXAPI endpoint by its ID (for example douyin.users.get, tiktok.videos.transcript.get, x.posts.search) with its parameters as a JSON object. Find the endpoint ID, its parameters and price with find_endpoint (free), or at https://dataxapi.com/llms-full.txt. One call returns one page; for more, pass page.next_cursor as cursor in a new call (charged on its own)."
+    en_US: No sign-in to your own platform account; charged per call, errors are not charged, and the price is on the endpoint's page at dataxapi.com/apis. Calls a synchronous DataXAPI endpoint by its ID with JSON parameters, one page a call.
+    zh_Hans: 不用登录你自己的平台账号；按次计费、出错不收费，价格见 dataxapi.com/apis 上的接口页。用接口编号加 JSON 参数调用 DataXAPI 同步接口，一次调用一页。
+  llm: "No sign-in to the user's own platform account is needed; each call is charged per the endpoint's page at dataxapi.com/apis and errors are not charged. Calls a synchronous DataXAPI endpoint by its ID (for example douyin.users.get, tiktok.videos.transcript.get, x.posts.search) with its parameters as a JSON object. Find the endpoint ID, its parameters and price with find_endpoint (free), or at https://dataxapi.com/llms-full.txt. One call returns one page; for more, pass page.next_cursor as cursor in a new call (charged on its own)."
 parameters:
   - name: endpoint
     type: string

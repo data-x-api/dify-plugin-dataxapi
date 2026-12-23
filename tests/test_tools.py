@@ -80,6 +80,7 @@ def test_find_endpoint_is_the_free_catalog_search(monkeypatch):
                     "pricing": {"per": "call", "price": "0.02"},
                     "example": {"params": {"url": "https://mp.weixin.qq.com/s?__biz=1"}},
                 },
+                {"type": "capability", "id": "chatgpt.answers.get", "async": True},
                 {"type": "board", "id": "x"},
             ]
         },
