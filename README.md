@@ -52,7 +52,7 @@ To search the US App Store for coffee apps, select *Call any endpoint*, enter `a
 | Find an endpoint | Endpoints for a need described in plain words, with price and parameters | free |
 | Call any endpoint | A synchronous endpoint by ID | that endpoint's price |
 
-Call supports 431 synchronous endpoints on 61 platforms in 7 categories (Social media, Creators, Ads, E-commerce, Search and SEO, Apps and reviews, Jobs and real estate). For the 62 asynchronous endpoints, use [MCP](https://dataxapi.com/mcp/) to get a quote and place a job.
+Call supports 432 synchronous endpoints on 61 platforms in 7 categories (Social media, Creators, Ads, E-commerce, Search and SEO, Apps and reviews, Jobs and real estate). For the 63 asynchronous endpoints, use [MCP](https://dataxapi.com/mcp/) to get a quote and place a job.
 <!-- tools:end -->
 
 Live prices are on each endpoint's page at [dataxapi.com/apis](https://dataxapi.com/apis/?ref=dify). One call returns one page; a next page is a new call with `cursor`, charged on its own.
