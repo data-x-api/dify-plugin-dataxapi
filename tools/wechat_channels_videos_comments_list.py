@@ -6,5 +6,6 @@ from tools import base
 
 class WechatChannelsVideosCommentsListTool(base.EndpointTool):
     endpoint = "wechat_channels.videos.comments.list"
+    output_names = ('items', 'item_ids', 'first_id', 'next_cursor', 'has_more', 'amount', 'balance_after', 'request_id')
     list_params = frozenset([])
     integer_params = frozenset([])

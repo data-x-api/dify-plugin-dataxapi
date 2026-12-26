@@ -130,6 +130,7 @@ def param_decl(name: str, spec: dict, common: dict) -> dict:
         zh, en = zh + "。多个用英文逗号隔开", en + ". Several separated by commas"
     if example not in (None, ""):
         zh, en = f"{zh}。例：{example}", f"{en}. Example: {example}"
+    if name == "cursor":
         zh = "翻页：填上一次返回里的 page.next_cursor。每一页单独计费"
         en = "Next page: the page.next_cursor of the last answer. Each page is charged on its own"
     decl: dict = {
@@ -149,6 +150,77 @@ def param_decl(name: str, spec: dict, common: dict) -> dict:
         if spec.get("default"):
             decl["default"] = spec["default"]
     return decl
+
+
+def record_schema(cap: dict, fields: dict, prefix: str = "") -> dict:
+    """Mirror the standard response, applying the endpoint's nested field exclusions."""
+    props = {}
+    for name, spec in fields.items():
+        key = prefix + name
+        if key in cap.get("unavailable", {}) or spec.get("view") == "full":
+            continue
+        kind = spec["type"]
+        field = {"type": "string" if kind in ("url", "datetime") else kind}
+        if kind == "object":
+            field = record_schema(cap, spec.get("fields", {}), key + ".")
+        if spec.get("list"):
+            field = {"type": "array", "items": field}
+        # A present field can be null, for example a note with no title.
+        field["type"] = [field["type"], "null"]
+        field["description"] = cap.get("meaning", {}).get(key, {}).get("en") or spec["en"]
+        props[name] = field
+    return {"type": "object", "properties": props}
+
+
+def strings(description: str) -> dict:
+    return {"type": "array", "items": {"type": "string"}, "description": description}
+
+
+def response_fields(cap: dict | None = None, catalog: dict | None = None) -> dict:
+    props = {}
+    if cap is None:
+        # Call any endpoint has no fixed record type.
+        props["data"] = {"type": "object", "description": "Data from the selected endpoint"}
+    else:
+        record = record_schema(cap, catalog["objects"][cap["object"]]["fields"] | catalog.get("common_fields", {}))
+        fields = record["properties"]
+        if cap["shape"] == "items":
+            props["items"] = {"type": "array", "items": record}
+            if "id" in fields:
+                props["item_ids"] = strings("Non-empty IDs in result order. Iterate to process every ID.")
+                props["first_id"] = {"type": "string", "description": "First available ID in result order, empty if none"}
+            if "url" in fields:
+                props["item_urls"] = strings("Non-empty links in result order. Iterate to process every link.")
+        else:
+            props["item"] = record
+            if "id" in fields:
+                props["item_id"] = {"type": "string", "description": "Record ID, empty if missing"}
+            if "url" in fields:
+                props["item_url"] = {"type": "string", "description": "Record link, empty if missing"}
+            if "id" in fields.get("author", {}).get("properties", {}):
+                props["author_id"] = {"type": "string", "description": "Author account ID, empty if missing"}
+    if cap is None or "cursor" in cap.get("request_params", []):
+        props["next_cursor"] = {"type": "string", "description": "Next page token, empty at the end"}
+        props["has_more"] = {"type": "boolean", "description": "Whether a next page is available"}
+    props["amount"] = {"type": "string", "description": "Charge in USD as a decimal string"}
+    props["balance_after"] = {"type": "string", "description": "Remaining USD balance as a decimal string"}
+    props["request_id"] = {"type": "string", "description": "DataXAPI request ID"}
+    return props
+
+
+def update_generic_tools(dumper: dict) -> None:
+    generic = {
+        "find_endpoint": {
+            "matches": {"type": "array", "items": {"type": "object"}, "description": "Matching synchronous endpoints"},
+            "endpoint_ids": strings("Matching endpoint IDs for Call any endpoint"),
+        },
+        "call_endpoint": response_fields(),
+    }
+    for name, fields in generic.items():
+        path = ROOT / "tools" / f"{name}.yaml"
+        header = path.read_text().split("\noutput_schema:", 1)[0].rstrip()
+        schema = {"output_schema": {"type": "object", "properties": fields}}
+        path.write_text(header + "\n" + yaml.safe_dump(schema, **dumper))
 
 
 def tool_decl(cap: dict, common: dict) -> dict:
@@ -176,7 +248,7 @@ def tool_decl(cap: dict, common: dict) -> dict:
     }
 
 
-def tool_source(cap: dict, common: dict) -> str:
+def tool_source(cap: dict, common: dict, outputs: dict) -> str:
     names = [n for n in cap["params"] if n not in SKIP_PARAMS]
     lists = sorted(n for n in names if (common.get(n) or {}).get("type") == "string[]")
     ints = sorted(n for n in names if (common.get(n) or {}).get("type") == "integer")
@@ -186,6 +258,7 @@ def tool_source(cap: dict, common: dict) -> str:
         "from tools import base\n\n\n"
         f"class {class_name(cap['id'])}(base.EndpointTool):\n"
         f'    endpoint = "{cap["id"]}"\n'
+        f"    output_names = {tuple(outputs)!r}\n"
         f"    list_params = frozenset({lists!r})\n"
         f"    integer_params = frozenset({ints!r})\n"
     )
@@ -245,10 +318,14 @@ def main() -> None:
     common = data["params"]
     chosen = [caps[e] for e in CHOSEN]
     dumper = dict(allow_unicode=True, sort_keys=False, width=1000)
+    update_generic_tools(dumper)
     for cap in chosen:
         name = tool_name(cap["id"])
-        (ROOT / "tools" / f"{name}.yaml").write_text(yaml.safe_dump(tool_decl(cap, common), **dumper))
-        (ROOT / "tools" / f"{name}.py").write_text(tool_source(cap, common))
+        outputs = response_fields(cap, data)
+        decl = tool_decl(cap, common)
+        decl["output_schema"] = {"type": "object", "properties": outputs}
+        (ROOT / "tools" / f"{name}.yaml").write_text(yaml.safe_dump(decl, **dumper))
+        (ROOT / "tools" / f"{name}.py").write_text(tool_source(cap, common, outputs))
     provider_path = ROOT / "provider" / "dataxapi.yaml"
     provider = yaml.safe_load(provider_path.read_text())
     provider["tools"] = [f"tools/{tool_name(e)}.yaml" for e in CHOSEN] + HAND_WRITTEN

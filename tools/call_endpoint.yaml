@@ -35,3 +35,24 @@ parameters:
 extra:
   python:
     source: tools/call_endpoint.py
+output_schema:
+  type: object
+  properties:
+    data:
+      type: object
+      description: Data from the selected endpoint
+    next_cursor:
+      type: string
+      description: Next page token, empty at the end
+    has_more:
+      type: boolean
+      description: Whether a next page is available
+    amount:
+      type: string
+      description: Charge in USD as a decimal string
+    balance_after:
+      type: string
+      description: Remaining USD balance as a decimal string
+    request_id:
+      type: string
+      description: DataXAPI request ID

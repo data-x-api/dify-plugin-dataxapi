@@ -10,7 +10,7 @@ import httpx
 
 BASE_URL = "https://api.dataxapi.com"
 SOURCE = "dify"
-USER_AGENT = "dataxapi-dify-plugin/0.2.1"
+USER_AGENT = "dataxapi-dify-plugin/0.2.2"
 TIMEOUT_SECONDS = 90.0
 
 # Endpoint IDs look like "douyin.videos.comments.list".

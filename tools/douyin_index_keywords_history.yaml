@@ -18,9 +18,9 @@ parameters:
     en_US: Keyword
     zh_Hans: 关键词
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'One keyword, at most 50 characters and without a comma; letter case does not matter. Example: 咖啡'
+    zh_Hans: 一个关键词，不超过 50 个字符、不含逗号，不分大小写。例：咖啡
+  llm_description: 'One keyword, at most 50 characters and without a comma; letter case does not matter. Example: 咖啡'
 - name: keywords
   type: string
   required: false
@@ -29,9 +29,9 @@ parameters:
     en_US: Keywords (several)
     zh_Hans: 多个关键词
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'One to five keywords, each at most 50 characters and without a comma; letter case does not matter. One item comes back per keyword that has figures; a keyword the index does not cover is not in the answer. Several separated by commas. Example: 咖啡,CityWalk'
+    zh_Hans: 1 到 5 个关键词，每个不超过 50 个字符、不含逗号，不分大小写；每个有数的词返回一条，平台没收录的词不在返回里。多个用英文逗号隔开。例：咖啡,CityWalk
+  llm_description: 'One to five keywords, each at most 50 characters and without a comma; letter case does not matter. One item comes back per keyword that has figures; a keyword the index does not cover is not in the answer. Several separated by commas. Example: 咖啡,CityWalk'
 - name: since
   type: string
   required: false
@@ -40,9 +40,9 @@ parameters:
     en_US: From (date)
     zh_Hans: 开始日期
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'The first day wanted: the China-time (UTC+8) calendar day this moment falls on; 2026-09-01 means 1 September; left out, the 30 days that end on until. Example: 2026-09-01T00:00:00Z'
+    zh_Hans: 从哪一天起（含）：取这个时刻所在的中国时间（UTC+8）自然日，写 2026-09-01 就是 9 月 1 日；不写时取到 until 为止共 30 天。例：2026-09-01T00:00:00Z
+  llm_description: 'The first day wanted: the China-time (UTC+8) calendar day this moment falls on; 2026-09-01 means 1 September; left out, the 30 days that end on until. Example: 2026-09-01T00:00:00Z'
 - name: until
   type: string
   required: false
@@ -51,9 +51,72 @@ parameters:
     en_US: To (date)
     zh_Hans: 结束日期
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'The last day wanted, read the same way. The platform publishes a day or two late: a day it has no figure for yet has a null index; left out, yesterday. Example: 2026-09-30T00:00:00Z'
+    zh_Hans: 到哪一天止（含），取法同上。平台的数通常晚一到两天出：还没出数的日子，指数为 null；不写时是昨天。例：2026-09-30T00:00:00Z
+  llm_description: 'The last day wanted, read the same way. The platform publishes a day or two late: a day it has no figure for yet has a null index; left out, yesterday. Example: 2026-09-30T00:00:00Z'
 extra:
   python:
     source: tools/douyin_index_keywords_history.py
+output_schema:
+  type: object
+  properties:
+    items:
+      type: array
+      items:
+        type: object
+        properties:
+          keyword:
+            type:
+            - string
+            - 'null'
+            description: 'As the platform writes it: Latin letters in lower case'
+          points:
+            type:
+            - array
+            - 'null'
+            items:
+              type: object
+              properties:
+                date:
+                  type:
+                  - string
+                  - 'null'
+                  description: 'The day: a calendar day in China time (UTC+8), written as midnight UTC of its date (8 a.m. that day in China); passed back as since or until it asks for that same day'
+                search_index:
+                  type:
+                  - integer
+                  - 'null'
+                  description: 'Search index of the day: the platform''s index of how much the keyword was searched, not a count of searches'
+                composite_index:
+                  type:
+                  - integer
+                  - 'null'
+                  description: 'Composite index of the day: the platform''s index of how much attention content about the keyword drew, not a count'
+            description: The figures day by day, one entry a day, oldest first
+          approximate:
+            type:
+            - array
+            - 'null'
+            items:
+              type: object
+              properties:
+                field:
+                  type:
+                  - string
+                  - 'null'
+                  description: Path of the field, such as metrics.views
+                kind:
+                  type:
+                  - string
+                  - 'null'
+                  description: Approximate, or a lower bound
+            description: Which numbers of this item are approximate or lower bounds; absent when all are exact
+    amount:
+      type: string
+      description: Charge in USD as a decimal string
+    balance_after:
+      type: string
+      description: Remaining USD balance as a decimal string
+    request_id:
+      type: string
+      description: DataXAPI request ID

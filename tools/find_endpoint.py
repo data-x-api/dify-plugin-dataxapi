@@ -38,3 +38,5 @@ class FindEndpointTool(base.DataXAPITool):
                 }
             )
         yield self.create_json_message({"matches": matches, "next": "Call one with the Call any endpoint tool: endpoint = matches[i].endpoint, params = a JSON object like example_params."})
+        yield self.create_variable_message("matches", matches)
+        yield self.create_variable_message("endpoint_ids", base.strings(matches, "endpoint"))

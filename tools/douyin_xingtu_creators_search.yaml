@@ -18,9 +18,9 @@ parameters:
     en_US: Search terms
     zh_Hans: 搜索词
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'Search terms, matched against creators'' names. Example: 美食'
+    zh_Hans: 搜索词，按达人昵称匹配。例：美食
+  llm_description: 'Search terms, matched against creators'' names. Example: 美食'
 - name: followers_min
   type: number
   required: false
@@ -29,9 +29,9 @@ parameters:
     en_US: Followers at least
     zh_Hans: 粉丝数不少于
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'At least this many followers. Example: 100000'
+    zh_Hans: 粉丝数不少于。例：100000
+  llm_description: 'At least this many followers. Example: 100000'
 - name: followers_max
   type: number
   required: false
@@ -40,9 +40,9 @@ parameters:
     en_US: Followers at most
     zh_Hans: 粉丝数不多于
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'At most this many followers. Example: 1000000'
+    zh_Hans: 粉丝数不多于。例：1000000
+  llm_description: 'At most this many followers. Example: 1000000'
 - name: cpm_min
   type: number
   required: false
@@ -51,9 +51,9 @@ parameters:
     en_US: CPM at least
     zh_Hans: 千次播放成本下限
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'Expected cost per thousand views of an integrated video (ext.cpm_integrated) at least this, in yuan. Example: 10'
+    zh_Hans: 植入视频的预期千次播放成本（ext.cpm_integrated）不低于，人民币元。例：10
+  llm_description: 'Expected cost per thousand views of an integrated video (ext.cpm_integrated) at least this, in yuan. Example: 10'
 - name: cpm_max
   type: number
   required: false
@@ -62,9 +62,9 @@ parameters:
     en_US: CPM at most
     zh_Hans: 千次播放成本上限
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'Expected cost per thousand views of an integrated video (ext.cpm_integrated) at most this, in yuan: 50 is no more than 50 yuan a thousand views. Example: 50'
+    zh_Hans: 植入视频的预期千次播放成本（ext.cpm_integrated）不高于，人民币元，例如 50 是每千次播放不超过 50 元。例：50
+  llm_description: 'Expected cost per thousand views of an integrated video (ext.cpm_integrated) at most this, in yuan: 50 is no more than 50 yuan a thousand views. Example: 50'
 - name: gender
   type: select
   required: false
@@ -73,9 +73,9 @@ parameters:
     en_US: Gender
     zh_Hans: 性别
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'Only female or only male creators. Example: female'
+    zh_Hans: 只要女性或男性达人。例：female
+  llm_description: 'Only female or only male creators. Example: female'
   options:
   - value: female
     label:
@@ -93,9 +93,9 @@ parameters:
     en_US: Sort
     zh_Hans: 排序
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'Order: relevance, the platform''s own ranking (the default); lowest_cpm, by expected CPM, lowest first. The platform orders by the figure in ext.cpm_promoted, so the order may differ from that of ext.cpm_integrated. Example: lowest_cpm'
+    zh_Hans: 排序：relevance 平台的综合排序（默认）；lowest_cpm 按预期 CPM 从低到高，平台排的是 ext.cpm_promoted 那个口径，和 ext.cpm_integrated 的顺序不一定一样。例：lowest_cpm
+  llm_description: 'Order: relevance, the platform''s own ranking (the default); lowest_cpm, by expected CPM, lowest first. The platform orders by the figure in ext.cpm_promoted, so the order may differ from that of ext.cpm_integrated. Example: lowest_cpm'
   options:
   - value: relevance
     label:
@@ -114,9 +114,103 @@ parameters:
     en_US: Next page cursor
     zh_Hans: 翻页游标
   human_description:
-    en_US: Cursor returned by the previous page
-    zh_Hans: 上一页返回的游标
-  llm_description: Cursor returned by the previous page
+    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
+  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
 extra:
   python:
     source: tools/douyin_xingtu_creators_search.py
+output_schema:
+  type: object
+  properties:
+    items:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type:
+            - string
+            - 'null'
+            description: The creator's ID in the marketplace
+          name:
+            type:
+            - string
+            - 'null'
+            description: Display name
+          avatar_url:
+            type:
+            - string
+            - 'null'
+            description: Avatar
+          location:
+            type:
+            - string
+            - 'null'
+            description: Where the creator is based, in the platform's words
+          categories:
+            type:
+            - array
+            - 'null'
+            items:
+              type: string
+            description: Content categories, first level, in the platform's words
+          subcategories:
+            type:
+            - array
+            - 'null'
+            items:
+              type: string
+            description: Content categories, second level, in the platform's words
+          metrics:
+            type:
+            - object
+            - 'null'
+            properties:
+              followers:
+                type:
+                - integer
+                - 'null'
+                description: Followers
+            description: Creator counts
+          approximate:
+            type:
+            - array
+            - 'null'
+            items:
+              type: object
+              properties:
+                field:
+                  type:
+                  - string
+                  - 'null'
+                  description: Path of the field, such as metrics.views
+                kind:
+                  type:
+                  - string
+                  - 'null'
+                  description: Approximate, or a lower bound
+            description: Which numbers of this item are approximate or lower bounds; absent when all are exact
+    item_ids:
+      type: array
+      items:
+        type: string
+      description: Non-empty IDs in result order. Iterate to process every ID.
+    first_id:
+      type: string
+      description: First available ID in result order, empty if none
+    next_cursor:
+      type: string
+      description: Next page token, empty at the end
+    has_more:
+      type: boolean
+      description: Whether a next page is available
+    amount:
+      type: string
+      description: Charge in USD as a decimal string
+    balance_after:
+      type: string
+      description: Remaining USD balance as a decimal string
+    request_id:
+      type: string
+      description: DataXAPI request ID

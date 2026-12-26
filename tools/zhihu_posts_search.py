@@ -6,5 +6,6 @@ from tools import base
 
 class ZhihuPostsSearchTool(base.EndpointTool):
     endpoint = "zhihu.posts.search"
+    output_names = ('items', 'item_ids', 'first_id', 'item_urls', 'next_cursor', 'has_more', 'amount', 'balance_after', 'request_id')
     list_params = frozenset([])
     integer_params = frozenset([])

@@ -18,9 +18,9 @@ parameters:
     en_US: Board
     zh_Hans: 榜单
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'Which list: hot searches, rising topics, topic ranking, top search terms, the music chart. Example: hot_search'
+    zh_Hans: 选哪个榜：热搜榜、上升热点、话题热榜、热门搜索词、音乐榜。例：hot_search
+  llm_description: 'Which list: hot searches, rising topics, topic ranking, top search terms, the music chart. Example: hot_search'
   options:
   - value: hot_search
     label:
@@ -51,9 +51,78 @@ parameters:
     en_US: Next page cursor
     zh_Hans: 翻页游标
   human_description:
-    en_US: Cursor returned by the previous page
-    zh_Hans: 上一页返回的游标
-  llm_description: Cursor returned by the previous page
+    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
+  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
 extra:
   python:
     source: tools/douyin_trends_list.py
+output_schema:
+  type: object
+  properties:
+    items:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type:
+            - string
+            - 'null'
+            description: The platform's ID for the entry
+          name:
+            type:
+            - string
+            - 'null'
+            description: Name of the entry
+          rank:
+            type:
+            - integer
+            - 'null'
+            description: Position on the board, from 1; a pinned entry has none
+          heat:
+            type:
+            - integer
+            - 'null'
+            description: The platform's heat score
+          approximate:
+            type:
+            - array
+            - 'null'
+            items:
+              type: object
+              properties:
+                field:
+                  type:
+                  - string
+                  - 'null'
+                  description: Path of the field, such as metrics.views
+                kind:
+                  type:
+                  - string
+                  - 'null'
+                  description: Approximate, or a lower bound
+            description: Which numbers of this item are approximate or lower bounds; absent when all are exact
+    item_ids:
+      type: array
+      items:
+        type: string
+      description: Non-empty IDs in result order. Iterate to process every ID.
+    first_id:
+      type: string
+      description: First available ID in result order, empty if none
+    next_cursor:
+      type: string
+      description: Next page token, empty at the end
+    has_more:
+      type: boolean
+      description: Whether a next page is available
+    amount:
+      type: string
+      description: Charge in USD as a decimal string
+    balance_after:
+      type: string
+      description: Remaining USD balance as a decimal string
+    request_id:
+      type: string
+      description: DataXAPI request ID

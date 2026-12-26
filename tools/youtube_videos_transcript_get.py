@@ -6,5 +6,6 @@ from tools import base
 
 class YoutubeVideosTranscriptGetTool(base.EndpointTool):
     endpoint = "youtube.videos.transcript.get"
+    output_names = ('item', 'amount', 'balance_after', 'request_id')
     list_params = frozenset([])
     integer_params = frozenset([])

@@ -6,5 +6,6 @@ from tools import base
 
 class WechatChannelsVideosGetTool(base.EndpointTool):
     endpoint = "wechat_channels.videos.get"
+    output_names = ('item', 'item_id', 'author_id', 'amount', 'balance_after', 'request_id')
     list_params = frozenset([])
     integer_params = frozenset([])

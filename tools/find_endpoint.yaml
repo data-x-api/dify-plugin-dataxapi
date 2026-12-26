@@ -35,3 +35,16 @@ parameters:
 extra:
   python:
     source: tools/find_endpoint.py
+output_schema:
+  type: object
+  properties:
+    matches:
+      type: array
+      items:
+        type: object
+      description: Matching synchronous endpoints
+    endpoint_ids:
+      type: array
+      items:
+        type: string
+      description: Matching endpoint IDs for Call any endpoint

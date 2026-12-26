@@ -18,9 +18,9 @@ parameters:
     en_US: Note ID
     zh_Hans: 笔记编号
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'Note ID, 24 hexadecimal characters. With only a link or a share text, give it as url. Example: 6a9c5884000000002b002d95'
+    zh_Hans: 笔记编号，24 位十六进制。手里只有链接或分享文案时，填到 url。例：6a9c5884000000002b002d95
+  llm_description: 'Note ID, 24 hexadecimal characters. With only a link or a share text, give it as url. Example: 6a9c5884000000002b002d95'
 - name: url
   type: string
   required: false
@@ -29,9 +29,9 @@ parameters:
     en_US: Link to the note
     zh_Hans: 笔记链接
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'Link to the note, pasted as it is: the https://www.xiaohongshu.com/explore/… address from the browser, the https://www.xiaohongshu.com/discovery/item/… link the website shares (query parameters such as xsec_token are fine), a whole share text with such a link in it, or the xhslink.com short link the app copies (alone or in its share text). A short link is opened once to see which note it leads to; where it cannot be, paste the note''s full link or its ID. Example: https://www.xiaohongshu.com/explore/6a9c5884000000002b002d95?xsec_token=ABx1y2z3'
+    zh_Hans: 笔记链接，原样粘贴即可：浏览器地址栏里的 https://www.xiaohongshu.com/explore/…、网页版分享出的 https://www.xiaohongshu.com/discovery/item/…（后面带 xsec_token 等参数也行）、含这类链接的整段分享文案，或 App 复制出来的 xhslink.com 短链接（连同分享文案一起贴也行）。短链接由我们打开一次，看它跳到哪篇笔记；打不开时请贴完整的笔记链接或笔记编号。例：https://www.xiaohongshu.com/explore/6a9c5884000000002b002d95?xsec_token=ABx1y2z3
+  llm_description: 'Link to the note, pasted as it is: the https://www.xiaohongshu.com/explore/… address from the browser, the https://www.xiaohongshu.com/discovery/item/… link the website shares (query parameters such as xsec_token are fine), a whole share text with such a link in it, or the xhslink.com short link the app copies (alone or in its share text). A short link is opened once to see which note it leads to; where it cannot be, paste the note''s full link or its ID. Example: https://www.xiaohongshu.com/explore/6a9c5884000000002b002d95?xsec_token=ABx1y2z3'
 - name: sort
   type: select
   required: false
@@ -40,9 +40,9 @@ parameters:
     en_US: Sort
     zh_Hans: 排序
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'Newest first (the default), or hottest first (most liked first). Example: latest'
+    zh_Hans: 按时间从新到旧（默认），或按最热（点赞最多的在前）。例：latest
+  llm_description: 'Newest first (the default), or hottest first (most liked first). Example: latest'
   options:
   - value: latest
     label:
@@ -61,9 +61,130 @@ parameters:
     en_US: Next page cursor
     zh_Hans: 翻页游标
   human_description:
-    en_US: Cursor returned by the previous page
-    zh_Hans: 上一页返回的游标
-  llm_description: Cursor returned by the previous page
+    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
+  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
 extra:
   python:
     source: tools/xiaohongshu_notes_comments_list.py
+output_schema:
+  type: object
+  properties:
+    items:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type:
+            - string
+            - 'null'
+            description: ID
+          text:
+            type:
+            - string
+            - 'null'
+            description: Text
+          published_at:
+            type:
+            - string
+            - 'null'
+            description: When it was posted
+          author:
+            type:
+            - object
+            - 'null'
+            properties:
+              id:
+                type:
+                - string
+                - 'null'
+                description: Commenter's account ID
+              username:
+                type:
+                - string
+                - 'null'
+                description: Commenter's handle
+              name:
+                type:
+                - string
+                - 'null'
+                description: Commenter's display name
+              avatar_url:
+                type:
+                - string
+                - 'null'
+                description: Commenter's avatar
+            description: Commenter
+          metrics:
+            type:
+            - object
+            - 'null'
+            properties:
+              likes:
+                type:
+                - integer
+                - 'null'
+                description: Likes
+              comments:
+                type:
+                - integer
+                - 'null'
+                description: Replies
+            description: Engagement counts
+          post_id:
+            type:
+            - string
+            - 'null'
+            description: ID of the post it is under
+          parent_id:
+            type:
+            - string
+            - 'null'
+            description: ID of the comment it replies to directly; null for a top-level comment
+          root_id:
+            type:
+            - string
+            - 'null'
+            description: ID of the top-level comment of its thread; null for a top-level comment
+          approximate:
+            type:
+            - array
+            - 'null'
+            items:
+              type: object
+              properties:
+                field:
+                  type:
+                  - string
+                  - 'null'
+                  description: Path of the field, such as metrics.views
+                kind:
+                  type:
+                  - string
+                  - 'null'
+                  description: Approximate, or a lower bound
+            description: Which numbers of this item are approximate or lower bounds; absent when all are exact
+    item_ids:
+      type: array
+      items:
+        type: string
+      description: Non-empty IDs in result order. Iterate to process every ID.
+    first_id:
+      type: string
+      description: First available ID in result order, empty if none
+    next_cursor:
+      type: string
+      description: Next page token, empty at the end
+    has_more:
+      type: boolean
+      description: Whether a next page is available
+    amount:
+      type: string
+      description: Charge in USD as a decimal string
+    balance_after:
+      type: string
+      description: Remaining USD balance as a decimal string
+    request_id:
+      type: string
+      description: DataXAPI request ID

@@ -18,9 +18,9 @@ parameters:
     en_US: Video ID
     zh_Hans: 视频编号
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'Video ID, a string of digits. With only a link or a share text, give it as url. Example: 7694940173372575014'
+    zh_Hans: 视频编号，一串数字。手里只有链接或分享口令时，填到 url。例：7694940173372575014
+  llm_description: 'Video ID, a string of digits. With only a link or a share text, give it as url. Example: 7694940173372575014'
 - name: url
   type: string
   required: false
@@ -29,9 +29,152 @@ parameters:
     en_US: Link to the video
     zh_Hans: 视频链接
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'Link to the video, pasted as it is: the https://www.douyin.com/video/… web link, a web link with modal_id in it, the page a share opens on a phone, the v.douyin.com short link the app copies, or a whole share text with one of these in it. A short link is opened once to see which video it leads to. Example: https://www.douyin.com/video/7694940173372575014'
+    zh_Hans: 视频链接，原样粘贴即可：网页链接 https://www.douyin.com/video/…、带 modal_id 的网页链接、手机分享页链接、App 复制出来的 v.douyin.com 短链接，或含这些链接的整段分享口令（“复制打开抖音，看看……”）。短链接由我们打开一次，看它跳到哪条视频。例：https://www.douyin.com/video/7694940173372575014
+  llm_description: 'Link to the video, pasted as it is: the https://www.douyin.com/video/… web link, a web link with modal_id in it, the page a share opens on a phone, the v.douyin.com short link the app copies, or a whole share text with one of these in it. A short link is opened once to see which video it leads to. Example: https://www.douyin.com/video/7694940173372575014'
 extra:
   python:
     source: tools/douyin_videos_get.py
+output_schema:
+  type: object
+  properties:
+    item:
+      type: object
+      properties:
+        id:
+          type:
+          - string
+          - 'null'
+          description: ID; pass it unchanged to the get endpoint
+        url:
+          type:
+          - string
+          - 'null'
+          description: Link that opens the post
+        type:
+          type:
+          - string
+          - 'null'
+          description: Content format
+        title:
+          type:
+          - string
+          - 'null'
+          description: Title
+        text:
+          type:
+          - string
+          - 'null'
+          description: Body text
+        lang:
+          type:
+          - string
+          - 'null'
+          description: Language of the text
+        published_at:
+          type:
+          - string
+          - 'null'
+          description: When it was published
+        author:
+          type:
+          - object
+          - 'null'
+          properties:
+            id:
+              type:
+              - string
+              - 'null'
+              description: Author's account ID
+            username:
+              type:
+              - string
+              - 'null'
+              description: Author's handle
+            name:
+              type:
+              - string
+              - 'null'
+              description: Author's display name
+            avatar_url:
+              type:
+              - string
+              - 'null'
+              description: Author's avatar
+          description: Author
+        metrics:
+          type:
+          - object
+          - 'null'
+          properties:
+            likes:
+              type:
+              - integer
+              - 'null'
+              description: Likes
+            comments:
+              type:
+              - integer
+              - 'null'
+              description: Comments
+            shares:
+              type:
+              - integer
+              - 'null'
+              description: Shares
+            favorites:
+              type:
+              - integer
+              - 'null'
+              description: Saves
+          description: Engagement counts
+        images:
+          type:
+          - array
+          - 'null'
+          items:
+            type: string
+          description: Image addresses
+        hashtags:
+          type:
+          - array
+          - 'null'
+          items:
+            type: string
+          description: 'Hashtags, without the #'
+        approximate:
+          type:
+          - array
+          - 'null'
+          items:
+            type: object
+            properties:
+              field:
+                type:
+                - string
+                - 'null'
+                description: Path of the field, such as metrics.views
+              kind:
+                type:
+                - string
+                - 'null'
+                description: Approximate, or a lower bound
+          description: Which numbers of this item are approximate or lower bounds; absent when all are exact
+    item_id:
+      type: string
+      description: Record ID, empty if missing
+    item_url:
+      type: string
+      description: Record link, empty if missing
+    author_id:
+      type: string
+      description: Author account ID, empty if missing
+    amount:
+      type: string
+      description: Charge in USD as a decimal string
+    balance_after:
+      type: string
+      description: Remaining USD balance as a decimal string
+    request_id:
+      type: string
+      description: DataXAPI request ID

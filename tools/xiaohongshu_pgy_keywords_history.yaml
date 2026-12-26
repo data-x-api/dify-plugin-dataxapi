@@ -18,9 +18,85 @@ parameters:
     en_US: Keyword
     zh_Hans: 关键词
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'One keyword. Example: 面膜'
+    zh_Hans: 一个关键词。例：面膜
+  llm_description: 'One keyword. Example: 面膜'
 extra:
   python:
     source: tools/xiaohongshu_pgy_keywords_history.py
+output_schema:
+  type: object
+  properties:
+    item:
+      type: object
+      properties:
+        keyword:
+          type:
+          - string
+          - 'null'
+          description: The keyword
+        points:
+          type:
+          - array
+          - 'null'
+          items:
+            type: object
+            properties:
+              date:
+                type:
+                - string
+                - 'null'
+                description: 'The day: a calendar day in China time (UTC+8), written as midnight UTC of its date (8 a.m. that day in China); passed back as since or until it asks for that same day'
+              search_index:
+                type:
+                - integer
+                - 'null'
+                description: The platform does not publish how it is worked out. A keyword's past values are not rescaled, so its days can be compared; different keywords are not promised to be on one scale
+              notes:
+                type:
+                - integer
+                - 'null'
+                description: 'Not the notes published that day: one note is counted on many days'
+              impressions:
+                type:
+                - integer
+                - 'null'
+                description: Times those posts were shown that day
+              views:
+                type:
+                - integer
+                - 'null'
+                description: Times those posts were read that day
+              engagements:
+                type:
+                - integer
+                - 'null'
+                description: The day's likes, saves and comments added up; shares and follows are not in it
+          description: The figures day by day, one entry a day, oldest first
+        approximate:
+          type:
+          - array
+          - 'null'
+          items:
+            type: object
+            properties:
+              field:
+                type:
+                - string
+                - 'null'
+                description: Path of the field, such as metrics.views
+              kind:
+                type:
+                - string
+                - 'null'
+                description: Approximate, or a lower bound
+          description: Which numbers of this item are approximate or lower bounds; absent when all are exact
+    amount:
+      type: string
+      description: Charge in USD as a decimal string
+    balance_after:
+      type: string
+      description: Remaining USD balance as a decimal string
+    request_id:
+      type: string
+      description: DataXAPI request ID

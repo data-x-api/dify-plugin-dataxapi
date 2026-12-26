@@ -15,7 +15,50 @@ class InputError(ValueError):
     """The tool's input cannot become a request; nothing was sent or charged."""
 
 
+def strings(rows: list, key: str) -> list[str]:
+    """Project a column for Dify Iteration without coercing missing IDs into strings."""
+    return [
+        row[key] for row in rows
+        if isinstance(row, dict) and isinstance(row.get(key), str) and row[key].strip()
+    ]
+
+
+def workflow_outputs(result: dict, names: tuple[str, ...]) -> dict:
+    data = result.get("data") or {}
+    page = result.get("page") or {}
+    billing = result.get("billing") or {}
+    outputs = {
+        "amount": billing.get("amount") or "",
+        "balance_after": billing.get("balance_after") or "",
+        "request_id": result.get("request_id") or "",
+    }
+    if "next_cursor" in names:
+        outputs["next_cursor"] = page.get("next_cursor") or ""
+        outputs["has_more"] = bool(page.get("has_more"))
+    if "data" in names:
+        outputs["data"] = data
+    if "items" in names:
+        rows = data.get("items") or []
+        outputs["items"] = rows
+        if "item_ids" in names:
+            outputs["item_ids"] = ids = strings(rows, "id")
+            outputs["first_id"] = ids[0] if ids else ""
+        if "item_urls" in names:
+            outputs["item_urls"] = strings(rows, "url")
+    if "item" in names:
+        item = data.get("item") or {}
+        outputs["item"] = item
+        if "item_id" in names:
+            outputs["item_id"] = item.get("id") or ""
+        if "item_url" in names:
+            outputs["item_url"] = item.get("url") or ""
+        if "author_id" in names:
+            outputs["author_id"] = (item.get("author") or {}).get("id") or ""
+    return outputs
+
+
 class DataXAPITool(Tool):
+    output_names: ClassVar[tuple[str, ...]] = ("data", "next_cursor", "has_more", "amount", "balance_after", "request_id")
     # Tests swap this for an httpx.MockTransport.
     transport = None
 
@@ -37,11 +80,14 @@ class DataXAPITool(Tool):
         except DataXAPIError as exc:
             yield self.create_text_message(exc.describe())
             return
-        yield self.create_json_message(summarize(envelope))
+        result = summarize(envelope)
+        yield self.create_json_message(result)
+        for name, value in workflow_outputs(result, self.output_names).items():
+            yield self.create_variable_message(name, value)
 
 
 class EndpointTool(DataXAPITool):
-    """One DataXAPI endpoint. The generated tool files set these three."""
+    """One DataXAPI endpoint. The generated tool files set the route, parameters and output names."""
 
     endpoint: ClassVar[str] = ""
     # Parameters the endpoint takes as a list; the form gives them comma-separated.

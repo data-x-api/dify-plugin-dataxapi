@@ -18,9 +18,9 @@ parameters:
     en_US: Search terms
     zh_Hans: 搜索词
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'Search terms. Example: saturn rings'
+    zh_Hans: 搜索词。例：saturn rings
+  llm_description: 'Search terms. Example: saturn rings'
 - name: sort
   type: select
   required: false
@@ -29,9 +29,9 @@ parameters:
     en_US: Sort
     zh_Hans: 排序
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'By relevance, newest first, or top score first. Example: relevance'
+    zh_Hans: 按相关、最新或最高分排。例：relevance
+  llm_description: 'By relevance, newest first, or top score first. Example: relevance'
   options:
   - value: relevance
     label:
@@ -54,9 +54,9 @@ parameters:
     en_US: Published within
     zh_Hans: 发布时间
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'Published within the last period. Example: month'
+    zh_Hans: 发布时间在最近多久之内。例：month
+  llm_description: 'Published within the last period. Example: month'
   options:
   - value: day
     label:
@@ -82,9 +82,142 @@ parameters:
     en_US: Next page cursor
     zh_Hans: 翻页游标
   human_description:
-    en_US: Cursor returned by the previous page
-    zh_Hans: 上一页返回的游标
-  llm_description: Cursor returned by the previous page
+    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
+  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
 extra:
   python:
     source: tools/reddit_posts_search.py
+output_schema:
+  type: object
+  properties:
+    items:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type:
+            - string
+            - 'null'
+            description: ID; pass it unchanged to the get endpoint
+          url:
+            type:
+            - string
+            - 'null'
+            description: Link that opens the post
+          type:
+            type:
+            - string
+            - 'null'
+            description: Content format
+          title:
+            type:
+            - string
+            - 'null'
+            description: Title
+          text:
+            type:
+            - string
+            - 'null'
+            description: Body text
+          lang:
+            type:
+            - string
+            - 'null'
+            description: Language of the text
+          published_at:
+            type:
+            - string
+            - 'null'
+            description: When it was published
+          author:
+            type:
+            - object
+            - 'null'
+            properties:
+              id:
+                type:
+                - string
+                - 'null'
+                description: Author's account ID
+              username:
+                type:
+                - string
+                - 'null'
+                description: Author's handle
+              avatar_url:
+                type:
+                - string
+                - 'null'
+                description: Author's avatar
+            description: Author
+          metrics:
+            type:
+            - object
+            - 'null'
+            properties:
+              comments:
+                type:
+                - integer
+                - 'null'
+                description: Comments
+            description: Engagement counts
+          images:
+            type:
+            - array
+            - 'null'
+            items:
+              type: string
+            description: Image addresses
+          is_pinned:
+            type:
+            - boolean
+            - 'null'
+            description: Whether the author pinned it
+          approximate:
+            type:
+            - array
+            - 'null'
+            items:
+              type: object
+              properties:
+                field:
+                  type:
+                  - string
+                  - 'null'
+                  description: Path of the field, such as metrics.views
+                kind:
+                  type:
+                  - string
+                  - 'null'
+                  description: Approximate, or a lower bound
+            description: Which numbers of this item are approximate or lower bounds; absent when all are exact
+    item_ids:
+      type: array
+      items:
+        type: string
+      description: Non-empty IDs in result order. Iterate to process every ID.
+    first_id:
+      type: string
+      description: First available ID in result order, empty if none
+    item_urls:
+      type: array
+      items:
+        type: string
+      description: Non-empty links in result order. Iterate to process every link.
+    next_cursor:
+      type: string
+      description: Next page token, empty at the end
+    has_more:
+      type: boolean
+      description: Whether a next page is available
+    amount:
+      type: string
+      description: Charge in USD as a decimal string
+    balance_after:
+      type: string
+      description: Remaining USD balance as a decimal string
+    request_id:
+      type: string
+      description: DataXAPI request ID

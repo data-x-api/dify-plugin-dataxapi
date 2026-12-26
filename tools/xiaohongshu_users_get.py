@@ -6,5 +6,6 @@ from tools import base
 
 class XiaohongshuUsersGetTool(base.EndpointTool):
     endpoint = "xiaohongshu.users.get"
+    output_names = ('item', 'item_id', 'item_url', 'amount', 'balance_after', 'request_id')
     list_params = frozenset([])
     integer_params = frozenset([])

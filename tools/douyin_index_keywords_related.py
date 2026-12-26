@@ -6,5 +6,6 @@ from tools import base
 
 class DouyinIndexKeywordsRelatedTool(base.EndpointTool):
     endpoint = "douyin.index.keywords.related"
+    output_names = ('items', 'amount', 'balance_after', 'request_id')
     list_params = frozenset([])
     integer_params = frozenset([])

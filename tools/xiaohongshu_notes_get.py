@@ -6,5 +6,6 @@ from tools import base
 
 class XiaohongshuNotesGetTool(base.EndpointTool):
     endpoint = "xiaohongshu.notes.get"
+    output_names = ('item', 'item_id', 'item_url', 'author_id', 'amount', 'balance_after', 'request_id')
     list_params = frozenset([])
     integer_params = frozenset([])
