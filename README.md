@@ -61,7 +61,14 @@ Live prices are on each endpoint's page at [dataxapi.com/apis](https://dataxapi.
 
 **A daily brief on competitors' WeChat Official Accounts.** *WeChat Official Account search* finds an account's original ID (starting with `gh_`) by name → *WeChat Official Account articles* gets the latest articles → an Iteration node runs *WeChat Official Account article stats* on each for reads, likes and shares → an LLM node writes the brief. Run it on a schedule.
 
-**Xiaohongshu brand mentions, every day.** *Xiaohongshu note search* for your brand, sort `latest` → *Xiaohongshu note comments* on the most liked notes → an LLM node sorts praise, complaints and questions, with links.
+**Daily Xiaohongshu brand brief**
+
+1. Run *Xiaohongshu note search* once for your brand. Sort by Latest (`latest`) and take the first page. Stop if there are no notes.
+2. In a Code node, sort that page by likes, highest first. Skip missing IDs and keep only the first occurrence of each ID. Keep the IDs and original links of the top two notes, or just one if that is all you have.
+3. In an Iteration node, pass the current note’s ID to *Note ID* (`id`) in *Xiaohongshu note comments*. Leave the cursor blank. Take only the first page of top-level comments for each note. If none come back, keep the link and mark it “No comments returned.”
+4. Ask the model to group praise, complaints and questions. Attach the original note link to each finding. A sample line might read “Question | Can I swap in oat milk? | Link to note A”. This sample covers only the selected notes and their first page of comments.
+
+One search and up to two comment calls cost $0.02 each, at most $0.06 total. Add up `billing.amount` from each tool response to check your actual spend. Model fees are separate.
 
 **Check demand before picking a topic.** *Douyin trend-index keyword trends* gives one to five keywords' daily search index with the period before and a year before → *Douyin trend-index related keywords* → *Xiaohongshu PGY keyword search index by day* for the same words → an LLM node says which are rising.
 
