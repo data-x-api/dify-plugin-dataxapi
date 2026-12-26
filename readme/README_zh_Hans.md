@@ -52,7 +52,7 @@
 | 找接口 | 用一句话描述要的数据，列出能用的接口、价格和参数 | 免费 |
 | 调用任意接口 | 按接口编号和参数调用同步接口 | 按该接口的价格 |
 
-通用调用支持 432 个同步接口，涉及 61 个平台、7 个分类（社交媒体、达人、广告、电商、搜索与 SEO、应用与点评、招聘与房产）。另有 63 个异步接口需要报价和下单，请用 [MCP](https://dataxapi.com/zh/mcp/)。
+通用调用支持同步接口，比如搜索商品或读取应用评价。请先查[接口目录和单价](https://dataxapi.com/zh/apis/?ref=dify)。AI 回答等异步任务请用 [MCP](https://dataxapi.com/zh/mcp/?ref=dify) 报价和下单。
 <!-- tools:end -->
 
 价格以 [dataxapi.com/zh/apis](https://dataxapi.com/zh/apis/?ref=dify) 上的接口页为准。一次调用返回一页，下一页是带 `cursor` 的新调用，单独计费。

@@ -213,18 +213,11 @@ def table(caps: list[dict], lang: str, data: dict) -> str:
             rows.append(f"| {english(c['name']['en'])} | {english(c['summary']['en'])} | {price_words(c['pricing'])[1]} |")
         rows.append("| Find an endpoint | Endpoints for a need described in plain words, with price and parameters | free |")
         rows.append("| Call any endpoint | A synchronous endpoint by ID | that endpoint's price |")
-    sync = [c for c in data["capabilities"] if not c.get("async")]
-    platforms = len({c["namespace"] for c in sync})
-    categories = {c["category"] for c in sync}
-    names = [label[lang] for key, label in data["categories"].items() if key in categories]
-    jobs = len(data["capabilities"]) - len(sync)
     rows.append("")
     if lang == "zh":
-        rows.append(f"通用调用支持 {len(sync)} 个同步接口，涉及 {platforms} 个平台、{len(names)} 个分类（{'、'.join(names)}）。"
-                    f"另有 {jobs} 个异步接口需要报价和下单，请用 [MCP](https://dataxapi.com/zh/mcp/)。")
+        rows.append("通用调用支持同步接口，比如搜索商品或读取应用评价。请先查[接口目录和单价](https://dataxapi.com/zh/apis/?ref=dify)。AI 回答等异步任务请用 [MCP](https://dataxapi.com/zh/mcp/?ref=dify) 报价和下单。")
     else:
-        rows.append(f"Call supports {len(sync)} synchronous endpoints on {platforms} platforms in {len(names)} categories ({', '.join(names)}). "
-                    f"For the {jobs} asynchronous endpoints, use [MCP](https://dataxapi.com/mcp/) to get a quote and place a job.")
+        rows.append("Use Call for synchronous requests such as product searches and app reviews. Check the [catalog and unit prices](https://dataxapi.com/apis/?ref=dify) first. For asynchronous jobs such as AI answers, use [MCP](https://dataxapi.com/mcp/?ref=dify) to get a quote and place a job.")
     return "\n".join(rows)
 
 
