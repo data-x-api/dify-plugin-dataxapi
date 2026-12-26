@@ -18,9 +18,9 @@ parameters:
     en_US: Channels account's ID
     zh_Hans: 视频号账号编号
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'The Channels account''s ID, starting with v2_ and ending in @finder. It is the author.id wechat_channels.videos.get returns for one of its videos (by share link or a search result''s export_id); the sph… ID the app shows is not it. The account''s exact name in Chinese works too: we look up its ID with wechat_channels.users.search first, charged as one more call. Example: v2_060000231003b20faec8c5e5811dc3ddce02ec30b0772029a703e1b9f446ba147658bbcfab81@finder'
+    zh_Hans: 视频号账号编号，v2_ 开头、@finder 结尾。用 wechat_channels.videos.get 查这个账号的作品（传分享链接或搜索结果的 export_id），返回的 author.id 就是它；App 里显示的 sph 开头的视频号 ID 不能用。直接填一字不差的视频号中文名字也行：我们先用 wechat_channels.users.search 查出编号，这次查找另收一次费。例：v2_060000231003b20faec8c5e5811dc3ddce02ec30b0772029a703e1b9f446ba147658bbcfab81@finder
+  llm_description: 'The Channels account''s ID, starting with v2_ and ending in @finder. It is the author.id wechat_channels.videos.get returns for one of its videos (by share link or a search result''s export_id); the sph… ID the app shows is not it. The account''s exact name in Chinese works too: we look up its ID with wechat_channels.users.search first, charged as one more call. Example: v2_060000231003b20faec8c5e5811dc3ddce02ec30b0772029a703e1b9f446ba147658bbcfab81@finder'
 - name: cursor
   type: string
   required: false
@@ -29,9 +29,120 @@ parameters:
     en_US: Next page cursor
     zh_Hans: 翻页游标
   human_description:
-    en_US: Cursor returned by the previous page
-    zh_Hans: 上一页返回的游标
-  llm_description: Cursor returned by the previous page
+    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
+  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
 extra:
   python:
     source: tools/wechat_channels_users_videos_list.py
+output_schema:
+  type: object
+  properties:
+    items:
+      type: array
+      items:
+        type: object
+        properties:
+          id:
+            type:
+            - string
+            - 'null'
+            description: ID; pass it unchanged to the get endpoint
+          type:
+            type:
+            - string
+            - 'null'
+            description: Content format
+          text:
+            type:
+            - string
+            - 'null'
+            description: Body text
+          published_at:
+            type:
+            - string
+            - 'null'
+            description: When it was published
+          author:
+            type:
+            - object
+            - 'null'
+            properties:
+              id:
+                type:
+                - string
+                - 'null'
+                description: Author's account ID
+              name:
+                type:
+                - string
+                - 'null'
+                description: Author's display name
+            description: Author
+          metrics:
+            type:
+            - object
+            - 'null'
+            properties:
+              likes:
+                type:
+                - integer
+                - 'null'
+                description: Likes
+              comments:
+                type:
+                - integer
+                - 'null'
+                description: Comments
+              shares:
+                type:
+                - integer
+                - 'null'
+                description: Shares
+              favorites:
+                type:
+                - integer
+                - 'null'
+                description: Saves
+            description: Engagement counts
+          approximate:
+            type:
+            - array
+            - 'null'
+            items:
+              type: object
+              properties:
+                field:
+                  type:
+                  - string
+                  - 'null'
+                  description: Path of the field, such as metrics.views
+                kind:
+                  type:
+                  - string
+                  - 'null'
+                  description: Approximate, or a lower bound
+            description: Which numbers of this item are approximate or lower bounds; absent when all are exact
+    item_ids:
+      type: array
+      items:
+        type: string
+      description: Non-empty IDs in result order. Iterate to process every ID.
+    first_id:
+      type: string
+      description: First available ID in result order, empty if none
+    next_cursor:
+      type: string
+      description: Next page token, empty at the end
+    has_more:
+      type: boolean
+      description: Whether a next page is available
+    amount:
+      type: string
+      description: Charge in USD as a decimal string
+    balance_after:
+      type: string
+      description: Remaining USD balance as a decimal string
+    request_id:
+      type: string
+      description: DataXAPI request ID

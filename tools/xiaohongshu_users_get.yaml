@@ -18,9 +18,9 @@ parameters:
     en_US: User ID
     zh_Hans: 用户编号
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'User ID, 24 hexadecimal characters. With only a profile link, give it as url. Example: 63bed214000000002702b862'
+    zh_Hans: 用户编号，24 位十六进制。手里只有主页链接时，填到 url。例：63bed214000000002702b862
+  llm_description: 'User ID, 24 hexadecimal characters. With only a profile link, give it as url. Example: 63bed214000000002702b862'
 - name: url
   type: string
   required: false
@@ -29,9 +29,104 @@ parameters:
     en_US: Link to the profile
     zh_Hans: 用户主页链接
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'Link to the profile, pasted as it is: https://www.xiaohongshu.com/user/profile/… (query parameters such as xsec_token are fine), a whole share text with such a link in it, or the xhslink.com short link the app copies. A short link is opened once to see which profile it leads to; where it cannot be, paste the profile''s full link or the user ID. Example: https://www.xiaohongshu.com/user/profile/63bed214000000002702b862?xsec_token=ABx1y2z3'
+    zh_Hans: 用户主页链接，原样粘贴即可：https://www.xiaohongshu.com/user/profile/…（后面带 xsec_token 等参数也行）、含这种链接的整段分享文案，或 App 复制出来的 xhslink.com 短链接。短链接由我们打开一次，看它跳到哪个主页；打不开时请贴完整的主页链接或用户编号。例：https://www.xiaohongshu.com/user/profile/63bed214000000002702b862?xsec_token=ABx1y2z3
+  llm_description: 'Link to the profile, pasted as it is: https://www.xiaohongshu.com/user/profile/… (query parameters such as xsec_token are fine), a whole share text with such a link in it, or the xhslink.com short link the app copies. A short link is opened once to see which profile it leads to; where it cannot be, paste the profile''s full link or the user ID. Example: https://www.xiaohongshu.com/user/profile/63bed214000000002702b862?xsec_token=ABx1y2z3'
 extra:
   python:
     source: tools/xiaohongshu_users_get.py
+output_schema:
+  type: object
+  properties:
+    item:
+      type: object
+      properties:
+        id:
+          type:
+          - string
+          - 'null'
+          description: ID
+        username:
+          type:
+          - string
+          - 'null'
+          description: Handle
+        name:
+          type:
+          - string
+          - 'null'
+          description: Display name
+        url:
+          type:
+          - string
+          - 'null'
+          description: Link to the profile
+        bio:
+          type:
+          - string
+          - 'null'
+          description: Bio
+        avatar_url:
+          type:
+          - string
+          - 'null'
+          description: Avatar
+        verified:
+          type:
+          - boolean
+          - 'null'
+          description: Whether the account is verified
+        metrics:
+          type:
+          - object
+          - 'null'
+          properties:
+            followers:
+              type:
+              - integer
+              - 'null'
+              description: Followers
+            following:
+              type:
+              - integer
+              - 'null'
+              description: Following
+            posts:
+              type:
+              - integer
+              - 'null'
+              description: Posts published
+          description: Account counts
+        approximate:
+          type:
+          - array
+          - 'null'
+          items:
+            type: object
+            properties:
+              field:
+                type:
+                - string
+                - 'null'
+                description: Path of the field, such as metrics.views
+              kind:
+                type:
+                - string
+                - 'null'
+                description: Approximate, or a lower bound
+          description: Which numbers of this item are approximate or lower bounds; absent when all are exact
+    item_id:
+      type: string
+      description: Record ID, empty if missing
+    item_url:
+      type: string
+      description: Record link, empty if missing
+    amount:
+      type: string
+      description: Charge in USD as a decimal string
+    balance_after:
+      type: string
+      description: Remaining USD balance as a decimal string
+    request_id:
+      type: string
+      description: DataXAPI request ID

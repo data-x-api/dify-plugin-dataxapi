@@ -18,9 +18,107 @@ parameters:
     en_US: Link to the article
     zh_Hans: 文章链接
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'Link to the article, pasted as it is: the long link with __biz, mid, idx and sn, the short /s/ link, or a share text with one of them in it. Example: https://mp.weixin.qq.com/s?__biz=MjM5MjAxNDM4MA==&mid=2667038683&idx=1&sn=0422127e651acd7f6cf6ef7e1cff04bc'
+    zh_Hans: 文章链接，原样粘贴即可：带 __biz、mid、idx、sn 的长链接、/s/ 开头的短链接，或含其中一个的整段分享文字。例：https://mp.weixin.qq.com/s?__biz=MjM5MjAxNDM4MA==&mid=2667038683&idx=1&sn=0422127e651acd7f6cf6ef7e1cff04bc
+  llm_description: 'Link to the article, pasted as it is: the long link with __biz, mid, idx and sn, the short /s/ link, or a share text with one of them in it. Example: https://mp.weixin.qq.com/s?__biz=MjM5MjAxNDM4MA==&mid=2667038683&idx=1&sn=0422127e651acd7f6cf6ef7e1cff04bc'
 extra:
   python:
     source: tools/wechat_mp_articles_get.py
+output_schema:
+  type: object
+  properties:
+    item:
+      type: object
+      properties:
+        id:
+          type:
+          - string
+          - 'null'
+          description: Made of the __biz, mid and idx of the article's long link; an article is fetched by its url, not by this
+        url:
+          type:
+          - string
+          - 'null'
+          description: Link that opens the post
+        type:
+          type:
+          - string
+          - 'null'
+          description: Content format
+        title:
+          type:
+          - string
+          - 'null'
+          description: Title
+        text:
+          type:
+          - string
+          - 'null'
+          description: Body text
+        published_at:
+          type:
+          - string
+          - 'null'
+          description: When it was published
+        author:
+          type:
+          - object
+          - 'null'
+          properties:
+            id:
+              type:
+              - string
+              - 'null'
+              description: Author's account ID
+            username:
+              type:
+              - string
+              - 'null'
+              description: Author's handle
+            name:
+              type:
+              - string
+              - 'null'
+              description: Author's display name
+            avatar_url:
+              type:
+              - string
+              - 'null'
+              description: Author's avatar
+          description: Author
+        approximate:
+          type:
+          - array
+          - 'null'
+          items:
+            type: object
+            properties:
+              field:
+                type:
+                - string
+                - 'null'
+                description: Path of the field, such as metrics.views
+              kind:
+                type:
+                - string
+                - 'null'
+                description: Approximate, or a lower bound
+          description: Which numbers of this item are approximate or lower bounds; absent when all are exact
+    item_id:
+      type: string
+      description: Record ID, empty if missing
+    item_url:
+      type: string
+      description: Record link, empty if missing
+    author_id:
+      type: string
+      description: Author account ID, empty if missing
+    amount:
+      type: string
+      description: Charge in USD as a decimal string
+    balance_after:
+      type: string
+      description: Remaining USD balance as a decimal string
+    request_id:
+      type: string
+      description: DataXAPI request ID

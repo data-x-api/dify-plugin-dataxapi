@@ -6,5 +6,6 @@ from tools import base
 
 class WechatMpArticlesMetricsTool(base.EndpointTool):
     endpoint = "wechat_mp.articles.metrics"
+    output_names = ('item', 'item_id', 'amount', 'balance_after', 'request_id')
     list_params = frozenset([])
     integer_params = frozenset([])

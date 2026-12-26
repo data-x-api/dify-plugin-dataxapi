@@ -82,7 +82,13 @@ One search and up to two comment calls cost $0.02 each, at most $0.06 total. Add
 
 ## What comes back
 
-Each tool returns JSON with `data` (an `items` list or one object), `page.next_cursor`, `warnings`, `billing` (`amount`, `balance_after`) and `request_id`. Posts, comments and accounts have the same fields on every platform, so a workflow can switch platforms without changing the nodes after it. Fields: [dataxapi.com/docs](https://dataxapi.com/docs/?ref=dify). An error comes back as text naming the error code, whether anything was charged and whether to retry.
+Version 0.2.2 keeps the original `json` output and adds workflow variables.
+
+- For one note, take `first_id` from *Xiaohongshu note search*. This is the first non-empty ID in result order. Stop if it is empty. Otherwise pass it to `id` in *Xiaohongshu note comments*. The same approach works for Douyin videos.
+- To fetch comments for each result, iterate over `item_ids` and pass the current value as `id`. This makes a separate call per ID. **Keep the Code node for the two-note brief above** to sort, deduplicate and limit the selection. Processing an entire page can cost more than $0.06.
+- Iterate over `item_urls` from the WeChat Official Account article list and pass each link as `url` to the article detail tool. Its `author_id` can feed the article list. The ID and link lists skip missing values independently. Use individual records in `items` to keep IDs and links paired.
+
+The JSON for data requests still includes `data.items` or `data.item`, `page`, `warnings`, `billing` and `request_id`. The `amount` and `balance_after` outputs are decimal strings in USD. Paginated tools also expose `next_cursor` and `has_more`. See [dataxapi.com/docs](https://dataxapi.com/docs/?ref=dify). An error comes back as text naming the error code, whether anything was charged and whether to retry.
 
 ## Connection requirements
 

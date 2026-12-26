@@ -6,5 +6,6 @@ from tools import base
 
 class DouyinIndexKeywordsHistoryTool(base.EndpointTool):
     endpoint = "douyin.index.keywords.history"
+    output_names = ('items', 'amount', 'balance_after', 'request_id')
     list_params = frozenset(['keywords'])
     integer_params = frozenset([])

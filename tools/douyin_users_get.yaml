@@ -18,9 +18,9 @@ parameters:
     en_US: Account ID
     zh_Hans: 账号编号
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'Account ID (the sec_uid, the string that starts with MS4w). With only a profile link or a share text, give it as url. Example: MS4wLjABAAAAZ0aPDJzFhBrs0q3wVsp2a9WWrBuAUMsVyygoaO0bCw8'
+    zh_Hans: 账号编号（sec_uid，MS4w 开头的那一串）。手里只有主页链接或分享文字时，填到 url。例：MS4wLjABAAAAZ0aPDJzFhBrs0q3wVsp2a9WWrBuAUMsVyygoaO0bCw8
+  llm_description: 'Account ID (the sec_uid, the string that starts with MS4w). With only a profile link or a share text, give it as url. Example: MS4wLjABAAAAZ0aPDJzFhBrs0q3wVsp2a9WWrBuAUMsVyygoaO0bCw8'
 - name: url
   type: string
   required: false
@@ -29,9 +29,104 @@ parameters:
     en_US: Link to the profile
     zh_Hans: 账号主页链接
   human_description:
-    en_US: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
-    zh_Hans: 翻页：填上一次返回里的 page.next_cursor。每一页单独计费
-  llm_description: 'Next page: the page.next_cursor of the last answer. Each page is charged on its own'
+    en_US: 'Link to the profile, pasted as it is: the https://www.douyin.com/user/… web link, the page a share opens on a phone, the v.douyin.com short link the app copies, or a whole share text with one of these in it. A short link is opened once to see which account it leads to. A link to one of its videos works too: we find who posted it with douyin.videos.get first, charged as one more call. Example: https://www.douyin.com/user/MS4wLjABAAAAZ0aPDJzFhBrs0q3wVsp2a9WWrBuAUMsVyygoaO0bCw8'
+    zh_Hans: 账号主页链接，原样粘贴即可：网页链接 https://www.douyin.com/user/…、手机分享页链接、App 复制出来的 v.douyin.com 短链接，或含这些链接的整段分享文字。短链接由我们打开一次，看它跳到哪个账号。填这个账号的一条视频链接也行：我们先用 douyin.videos.get 查出发布者，这次查找另收一次费。例：https://www.douyin.com/user/MS4wLjABAAAAZ0aPDJzFhBrs0q3wVsp2a9WWrBuAUMsVyygoaO0bCw8
+  llm_description: 'Link to the profile, pasted as it is: the https://www.douyin.com/user/… web link, the page a share opens on a phone, the v.douyin.com short link the app copies, or a whole share text with one of these in it. A short link is opened once to see which account it leads to. A link to one of its videos works too: we find who posted it with douyin.videos.get first, charged as one more call. Example: https://www.douyin.com/user/MS4wLjABAAAAZ0aPDJzFhBrs0q3wVsp2a9WWrBuAUMsVyygoaO0bCw8'
 extra:
   python:
     source: tools/douyin_users_get.py
+output_schema:
+  type: object
+  properties:
+    item:
+      type: object
+      properties:
+        id:
+          type:
+          - string
+          - 'null'
+          description: ID
+        username:
+          type:
+          - string
+          - 'null'
+          description: Handle
+        name:
+          type:
+          - string
+          - 'null'
+          description: Display name
+        url:
+          type:
+          - string
+          - 'null'
+          description: Link to the profile
+        bio:
+          type:
+          - string
+          - 'null'
+          description: Bio
+        avatar_url:
+          type:
+          - string
+          - 'null'
+          description: Avatar
+        verified:
+          type:
+          - boolean
+          - 'null'
+          description: Whether the account is verified
+        metrics:
+          type:
+          - object
+          - 'null'
+          properties:
+            followers:
+              type:
+              - integer
+              - 'null'
+              description: Followers
+            following:
+              type:
+              - integer
+              - 'null'
+              description: Following
+            posts:
+              type:
+              - integer
+              - 'null'
+              description: Posts published
+          description: Account counts
+        approximate:
+          type:
+          - array
+          - 'null'
+          items:
+            type: object
+            properties:
+              field:
+                type:
+                - string
+                - 'null'
+                description: Path of the field, such as metrics.views
+              kind:
+                type:
+                - string
+                - 'null'
+                description: Approximate, or a lower bound
+          description: Which numbers of this item are approximate or lower bounds; absent when all are exact
+    item_id:
+      type: string
+      description: Record ID, empty if missing
+    item_url:
+      type: string
+      description: Record link, empty if missing
+    amount:
+      type: string
+      description: Charge in USD as a decimal string
+    balance_after:
+      type: string
+      description: Remaining USD balance as a decimal string
+    request_id:
+      type: string
+      description: DataXAPI request ID

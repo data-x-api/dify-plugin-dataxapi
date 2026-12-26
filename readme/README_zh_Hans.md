@@ -82,7 +82,13 @@
 
 ## 返回什么
 
-每个工具返回 JSON：`data`（`items` 列表或单个对象）、`page.next_cursor`、`warnings`、`billing`（`amount`、`balance_after`）、`request_id`。作品、评论、账号在各个平台用同一套字段，一个工作流换个平台不用改后面的节点。字段说明见 [dataxapi.com/zh/docs](https://dataxapi.com/zh/docs/?ref=dify)。
+从 0.2.2 起，已有流程仍可读取原来的 `json`。在新流程中可直接用这些变量。
+
+- 只查一篇笔记的评论，用“小红书笔记搜索”的 `first_id`。它是按返回顺序找到的第一个非空编号。没有编号就停，有编号再传给“小红书笔记评论”的 `id`。抖音作品同理。
+- 要逐篇查评论，用 `item_ids` 做迭代输入，当前值就是编号。每个编号会单独查一次。**上面的两篇日报仍要用代码节点排序、去重和限量**，整页迭代可能超过 $0.06。
+- 公众号文章列表的 `item_urls` 可以逐个传给详情工具的 `url`。详情里的 `author_id` 可用于查同一账号的文章。编号和链接列表各自跳过缺失值，需对应时用 `items` 中的同一条记录。
+
+数据工具的 JSON 保留 `data.items` 或 `data.item`、`page`、`warnings`、`billing` 和 `request_id`。费用 `amount` 和余额 `balance_after` 都是美元数字字符串。支持翻页的工具还提供 `next_cursor` 和 `has_more`。字段说明见 [dataxapi.com/zh/docs](https://dataxapi.com/zh/docs/?ref=dify)。
 
 出错时返回一段文字，写明错误码、扣没扣钱、能不能重试。
 
